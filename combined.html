@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepGuard - Combined Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0f;
+            color: #00ff88;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, #00ffff, #ff00ff, #ffff00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 0 0 20px rgba(255, 0, 255, 0.5);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Popup Section Styles */
+        .popup-section {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 255, 136, 0.2);
+        }
+        
+        .popup-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .popup-header i {
+            font-size: 24px;
+            color: #ff00ff;
+        }
+        
+        .popup-title {
+            margin: 0;
+            font-size: 18px;
+            background: linear-gradient(135deg, #00ffff, #ff00ff, #ffff00);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .status {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+        
+        .status.active {
+            background: rgba(255, 0, 255, 0.1);
+            border-color: #ff00ff;
+            color: #ff00ff;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.5);
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .metric {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+        
+        .metric .value {
+            font-weight: bold;
+            color: #00ffff;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ff00ff;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(255, 0, 255, 0.1);
+            color: #ff00ff;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #ff00ff, #00ffff);
+            color: #0a0a0f;
+            border: 1px solid #ff00ff;
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+        
+        .btn-secondary {
+            background: rgba(0, 255, 255, 0.1);
+            color: #00ffff;
+            border: 1px solid #00ffff;
+            box-shadow: 0 0 5px rgba(0, 255, 255, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 0, 255, 0.4);
+            background: rgba(255, 0, 255, 0.2);
+        }
+        
+        .log {
+            max-height: 120px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+            color: #00ff88;
+        }
+        
+        .log-entry {
+            margin-bottom: 4px;
+            opacity: 0.8;
+        }
+        
+        .log-entry.error {
+            color: #ff0066;
+            text-shadow: 0 0 3px rgba(255, 0, 102, 0.5);
+        }
+        
+        .log-entry.warn {
+            color: #ffaa00;
+            text-shadow: 0 0 3px rgba(255, 170, 0, 0.5);
+        }
+        
+        .log-entry.info {
+            color: #00ffff;
+            text-shadow: 0 0 3px rgba(0, 255, 255, 0.5);
+        }
+        
+        /* Test Section Styles */
+        .test-section {
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 255, 255, 0.2);
+        }
+        
+        .video-container {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        video {
+            width: 100%;
+            max-width: 640px;
+            height: auto;
+            border-radius: 8px;
+            background: #000;
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.3);
+        }
+        
+        .test-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .component-status {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 0, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .status-item {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #ff00ff;
+            padding-left: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-value {
+            color: #00ffff;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #ff00ff;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 0, 255, 0.3);
+            color: #00ffff;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ DeepGuard - Combined Interface</h1>
+        
+        <div class="main-content">
+            <!-- Popup Section -->
+            <div class="popup-section">
+                <div class="popup-header">
+                    <i class="fas fa-shield-alt"></i>
+                    <h2 class="popup-title">DeepGuard Meet</h2>
+                </div>
+                
+                <div id="status" class="status">Idle</div>
+                
+                <div class="metrics">
+                    <div class="metric">
+                        <div>Trust Score</div>
+                        <div id="trust" class="value">--</div>
+                    </div>
+                    <div class="metric">
+                        <div>FPS</div>
+                        <div id="fps" class="value">--</div>
+                    </div>
+                    <div class="metric">
+                        <div>Latency</div>
+                        <div id="latency" class="value">--</div>
+                    </div>
+                    <div class="metric">
+                        <div>Alerts</div>
+                        <div id="alerts" class="value">0</div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button id="startBtn" class="btn-primary">Start</button>
+                    <button id="stopBtn" class="btn-secondary">Stop</button>
+                    <button id="exportBtn" class="btn-secondary">Export</button>
+                </div>
+                
+                <div id="log" class="log"></div>
+            </div>
+            
+            <!-- Test Section -->
+            <div class="test-section">
+                <h2 class="section-title">🧪 Test Controls</h2>
+                
+                <div class="video-container">
+                    <video id="video" autoplay muted></video>
+                    <div class="test-controls">
+                        <button onclick="startCamera()" class="btn-primary">📹 Start Camera</button>
+                        <button onclick="stopCamera()" class="btn-secondary">⏹️ Stop Camera</button>
+                        <button onclick="testDetector()" class="btn-primary">🧪 Test Detector</button>
+                        <button onclick="clearLogs()" class="btn-secondary">🗑️ Clear Logs</button>
+                    </div>
+                </div>
+                
+                <div class="component-status">
+                    <h3 class="section-title">📊 Component Status</h3>
+                    <div class="status-item">
+                        <span>🔍 TensorFlow.js</span>
+                        <span id="tf-status" class="status-value">Checking...</span>
+                    </div>
+                    <div class="status-item">
+                        <span>🎨 Overlay</span>
+                        <span id="overlay-status" class="status-value">Checking...</span>
+                    </div>
+                    <div class="status-item">
+                        <span>🧠 Detector</span>
+                        <span id="detector-status" class="status-value">Checking...</span>
+                    </div>
+                    <div class="status-item">
+                        <span>📝 Logger</span>
+                        <span id="logger-status" class="status-value">Checking...</span>
+                    </div>
+                    <div class="status-item">
+                        <span>📹 Camera</span>
+                        <span id="camera-status" class="status-value">Not started</span>
+                    </div>
+                    <div class="status-item">
+                        <span>🎯 Detection</span>
+                        <span id="detection-status" class="status-value">Inactive</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🚀 DeepGuard - Real-time Deepfake Detection</p>
+            <p>✨ Cyberpunk Theme • 🔒 Privacy First • 🎯 High Accuracy</p>
+        </div>
+    </div>
+
+    <script>
+        let stream = null;
+        let isRunning = false;
+        let alertCount = 0;
+        
+        // Initialize popup functionality
+        const statusEl = document.getElementById('status');
+        const trustEl = document.getElementById('trust');
+        const fpsEl = document.getElementById('fps');
+        const latencyEl = document.getElementById('latency');
+        const alertsEl = document.getElementById('alerts');
+        const logEl = document.getElementById('log');
+        
+        // Popup functions
+        function updateStatus(active) {
+            isRunning = active;
+            statusEl.textContent = active ? 'Analysis Active' : 'Idle';
+            statusEl.classList.toggle('active', active);
+            document.getElementById('detection-status').textContent = active ? '🟢 Active' : '🔴 Inactive';
+        }
+        
+        function updateMetrics(payload) {
+            if (payload.finalScore !== undefined) {
+                trustEl.textContent = Math.round(payload.finalScore * 100) + '%';
+            }
+            if (payload.fps !== undefined) fpsEl.textContent = payload.fps;
+            if (payload.latency !== undefined) latencyEl.textContent = payload.latency + 'ms';
+        }
+        
+        function incrementAlerts() {
+            alertCount++;
+            alertsEl.textContent = alertCount;
+        }
+        
+        function renderLogs(logs) {
+            logEl.innerHTML = logs.slice(0, 10).map(entry => {
+                const cls = entry.level || 'info';
+                const time = new Date(entry.timestamp).toLocaleTimeString();
+                return `<div class="log-entry ${cls}">[${time}] ${entry.message}</div>`;
+            }).join('');
+        }
+        
+        async function refreshLogs() {
+            try {
+                const logs = (await chrome.storage.local.get('deepguard_logs'))?.deepguard_logs || [];
+                renderLogs(logs);
+            } catch (error) {
+                console.log('Chrome storage not available, using local logs');
+            }
+        }
+        
+        // Test functions
+        function updateComponentStatus() {
+            document.getElementById('tf-status').textContent = typeof tf !== 'undefined' ? '✅ Loaded' : '❌ Not found';
+            document.getElementById('overlay-status').textContent = typeof window.DeepGuardOverlay !== 'undefined' ? '✅ Loaded' : '❌ Not found';
+            document.getElementById('detector-status').textContent = typeof window.DeepGuardDetector !== 'undefined' ? '✅ Loaded' : '❌ Not found';
+            document.getElementById('logger-status').textContent = typeof window.DeepGuardLogger !== 'undefined' ? '✅ Loaded' : '❌ Not found';
+        }
+        
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480 }, 
+                    audio: true 
+                });
+                document.getElementById('video').srcObject = stream;
+                document.getElementById('camera-status').textContent = '✅ Running';
+                
+                // Start detector if available
+                if (window.DeepGuardDetector) {
+                    window.DeepGuardDetector.start();
+                    updateStatus(true);
+                }
+            } catch (error) {
+                console.error('Camera error:', error);
+                document.getElementById('camera-status').textContent = '❌ Error: ' + error.message;
+                addLogEntry('error', 'Camera failed: ' + error.message);
+            }
+        }
+        
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                document.getElementById('video').srcObject = null;
+                document.getElementById('camera-status').textContent = '⏹️ Stopped';
+                
+                // Stop detector
+                if (window.DeepGuardDetector) {
+                    window.DeepGuardDetector.stop();
+                    updateStatus(false);
+                }
+            }
+        }
+        
+        function testDetector() {
+            if (window.DeepGuardDetector) {
+                console.log('Testing detector...');
+                addLogEntry('info', 'Testing detector...');
+                if (window.DeepGuardDetector.isRunning()) {
+                    window.DeepGuardDetector.stop();
+                    updateStatus(false);
+                } else {
+                    window.DeepGuardDetector.start();
+                    updateStatus(true);
+                }
+            } else {
+                alert('❌ Detector not loaded! Check console for errors.');
+                addLogEntry('error', 'Detector not loaded');
+            }
+        }
+        
+        function clearLogs() {
+            logEl.innerHTML = '';
+            alertCount = 0;
+            alertsEl.textContent = '0';
+            addLogEntry('info', 'Logs cleared');
+        }
+        
+        function addLogEntry(level, message) {
+            const entry = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                level,
+                message
+            };
+            
+            const logs = [entry, ...Array.from(logEl.children).map(child => {
+                const text = child.textContent;
+                const match = text.match(/\[([^\]]+)\] (.+)/);
+                if (match) {
+                    return {
+                        timestamp: new Date().toISOString(),
+                        level: child.className.includes('error') ? 'error' : 
+                               child.className.includes('warn') ? 'warn' : 'info',
+                        message: match[2]
+                    };
+                }
+            }).filter(Boolean)];
+            
+            renderLogs(logs);
+        }
+        
+        // Event listeners
+        document.getElementById('startBtn').onclick = async () => {
+            if (window.DeepGuardDetector) {
+                window.DeepGuardDetector.start();
+                updateStatus(true);
+                addLogEntry('info', 'Detection started manually');
+            } else {
+                addLogEntry('error', 'Detector not available');
+            }
+        };
+        
+        document.getElementById('stopBtn').onclick = () => {
+            if (window.DeepGuardDetector) {
+                window.DeepGuardDetector.stop();
+                updateStatus(false);
+                addLogEntry('info', 'Detection stopped manually');
+            }
+        };
+        
+        document.getElementById('exportBtn').onclick = async () => {
+            try {
+                const logs = (await chrome.storage.local.get('deepguard_logs'))?.deepguard_logs || [];
+                const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `deepguard-logs-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                addLogEntry('info', 'Logs exported');
+            } catch (error) {
+                addLogEntry('error', 'Export failed: ' + error.message);
+            }
+        };
+        
+        // Listen for analysis results
+        if (typeof chrome !== 'undefined' && chrome.runtime) {
+            chrome.runtime.onMessage.addListener((msg) => {
+                if (msg?.type === 'ANALYSIS_RESULT') {
+                    console.log('📊 Received analysis result:', msg.payload);
+                    updateMetrics(msg.payload);
+                    if (msg.payload.finalScore < 0.4) {
+                        incrementAlerts();
+                    }
+                    if (!isRunning) {
+                        updateStatus(true);
+                    }
+                    addLogEntry('info', `Analysis: Score=${Math.round(msg.payload.finalScore * 100)}%, FPS=${msg.payload.fps}, Latency=${msg.payload.latency}ms`);
+                }
+            });
+        }
+        
+        // Simulate some analysis results for testing
+        function simulateAnalysis() {
+            if (isRunning) {
+                const mockResult = {
+                    finalScore: 0.6 + Math.random() * 0.3,
+                    fps: 15 + Math.round(Math.random() * 10),
+                    latency: 50 + Math.round(Math.random() * 100)
+                };
+                updateMetrics(mockResult);
+                addLogEntry('info', `Mock analysis: ${Math.round(mockResult.finalScore * 100)}%`);
+            }
+        }
+        
+        // Initialize
+        updateStatus(false);
+        refreshLogs();
+        updateComponentStatus();
+        
+        // Update component status every second
+        setInterval(updateComponentStatus, 1000);
+        
+        // Simulate analysis every 2 seconds when running
+        setInterval(simulateAnalysis, 2000);
+        
+        console.log('🚀 DeepGuard combined interface loaded');
+        addLogEntry('info', 'Combined interface initialized');
+    </script>
+</body>
+</html>

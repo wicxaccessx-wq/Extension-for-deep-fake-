@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "DeepGuard Meet",
+  "version": "1.0",
+  "description": "Real-time deepfake detection for video meetings.",
+
+  "permissions": [
+    "tabCapture",
+    "storage",
+    "scripting",
+    "notifications",
+    "activeTab"
+  ],
+
+  "host_permissions": [
+    "https://meet.google.com/*",
+    "https://app.zoom.us/*",
+    "https://teams.microsoft.com/*",
+    "http://localhost/*",
+    "file:///*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_popup": "popup.html"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*",
+        "https://app.zoom.us/*",
+        "https://teams.microsoft.com/*",
+        "http://localhost/*",
+        "file:///*"
+      ],
+      "js": [
+        "libs/tf.min.js",
+        "content.js",
+        "libs/logger.js",
+        "libs/overlay.js",
+        "libs/detector.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["models/*", "libs/*", "assets/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
